@@ -1,0 +1,112 @@
+{
+  "model_type": "TF-IDF + Logistic Regression (Multi-Class)",
+  "trained_at": "2026-11-13T09:31:28.793377+00:00",
+  "total_samples": 2400,
+  "train_samples": 1920,
+  "test_samples": 480,
+  "accuracy": 100.0,
+  "precision_macro": 100.0,
+  "recall_macro": 100.0,
+  "f1_macro": 100.0,
+  "precision_weighted": 100.0,
+  "recall_weighted": 100.0,
+  "f1_weighted": 100.0,
+  "classes": [
+    "Legitimate",
+    "Phishing",
+    "Spam"
+  ],
+  "class_metrics": {
+    "Legitimate": {
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1_score": 100.0,
+      "support": 160
+    },
+    "Phishing": {
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1_score": 100.0,
+      "support": 160
+    },
+    "Spam": {
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1_score": 100.0,
+      "support": 160
+    }
+  },
+  "confusion_matrix": [
+    [
+      160,
+      0,
+      0
+    ],
+    [
+      0,
+      160,
+      0
+    ],
+    [
+      0,
+      0,
+      160
+    ]
+  ],
+  "top_keywords_per_class": {
+    "Legitimate": [
+      "00",
+      "timestamp",
+      "utc",
+      "00 utc",
+      "team",
+      "database",
+      "github",
+      "review",
+      "11",
+      "standup",
+      "engineering",
+      "calendar"
+    ],
+    "Phishing": [
+      "security",
+      "ipaddr",
+      "ip",
+      "ticket sec",
+      "sec",
+      "ip ipaddr",
+      "security ticket",
+      "update",
+      "httpaddr",
+      "account",
+      "alert",
+      "verify"
+    ],
+    "Spam": [
+      "special",
+      "promotion",
+      "special promotion",
+      "promo id",
+      "promotion code",
+      "promo",
+      "free",
+      "code",
+      "id",
+      "clearance",
+      "claim",
+      "moneynumber"
+    ]
+  },
+  "vocabulary_size": 2537,
+  "hyperparameters": {
+    "C": 2.0,
+    "solver": "lbfgs",
+    "max_iter": 1000,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "max_features": 5000,
+    "sublinear_tf": true
+  }
+}

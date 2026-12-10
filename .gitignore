@@ -1,0 +1,7 @@
+mailguard/backend/venv/
+mailguard/backend/__pycache__/
+mailguard/backend/dataset/__pycache__/
+mailguard/backend/*.db
+mailguard/frontend/node_modules/
+mailguard/frontend/dist/
+.DS_Store
