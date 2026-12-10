@@ -4,62 +4,130 @@
 
 @layer base {
   body {
-    background-color: #080d1a;
-    background-image: 
-      radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.08) 0px, transparent 50%),
-      radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.06) 0px, transparent 50%),
-      radial-gradient(at 50% 50%, rgba(15, 23, 42, 0.5) 0px, transparent 100%);
-    background-attachment: fixed;
-    color: #f1f5f9;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #FAF8F3;
+    color: #111111;
+    font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    touch-action: manipulation;
   }
 }
 
-/* Glassmorphism utility classes */
-.glass-panel {
-  background: rgba(17, 24, 39, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+/* Balanced Neubrutalism surface primitives */
+.nb-card {
+  background-color: #FFFFFF;
+  border: 2px solid #111111;
+  box-shadow: 4px 4px 0px #111111;
 }
 
-.glass-panel-hover {
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+.nb-card-flat {
+  background-color: #FFFFFF;
+  border: 2px solid #111111;
 }
 
-.glass-panel-hover:hover {
-  border-color: rgba(6, 182, 212, 0.4);
-  box-shadow: 0 10px 25px -5px rgba(6, 182, 212, 0.1);
-  transform: translateY(-2px);
+.nb-card-interactive {
+  background-color: #FFFFFF;
+  border: 2px solid #111111;
+  box-shadow: 4px 4px 0px #111111;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+  cursor: pointer;
 }
 
-.cyber-gradient-text {
-  background: linear-gradient(135deg, #00f0ff 0%, #38bdf8 50%, #3b82f6 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.nb-card-interactive:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px #111111;
 }
 
-.cyber-border-glow {
-  border: 1px solid rgba(6, 182, 212, 0.3);
-  box-shadow: 0 0 15px rgba(6, 182, 212, 0.15);
+.nb-card-interactive:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px #111111;
 }
 
-/* Custom Cyber Scrollbar */
+.nb-btn {
+  border: 2px solid #111111;
+  box-shadow: 3px 3px 0px #111111;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+  cursor: pointer;
+}
+
+.nb-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #111111;
+}
+
+.nb-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #111111;
+}
+
+.nb-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nb-btn-flat {
+  border: 2px solid #111111;
+  transition: background-color 120ms ease;
+  cursor: pointer;
+}
+
+.nb-btn-flat:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nb-input {
+  background-color: #FFFFFF;
+  border: 2px solid #111111;
+  color: #111111;
+  transition: box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.nb-input:focus {
+  outline: none;
+  box-shadow: 3px 3px 0px #111111;
+  background-color: #FFFFFF;
+}
+
+.nb-focus:focus-visible {
+  outline: 2.5px solid #111111;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #FFDE00;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #080d1a;
+  background: #FAF8F3;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 4px;
+  background: #111111;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #333333;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

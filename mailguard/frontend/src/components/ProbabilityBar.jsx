@@ -6,40 +6,29 @@ export default function ProbabilityBar({ probabilities = {} }) {
   const phishPct = Math.round((probabilities.Phishing || 0) * 100);
 
   const classes = [
-    {
-      name: 'Legitimate',
-      pct: legitPct,
-      color: 'bg-emerald-500',
-      textColor: 'text-emerald-400',
-      bgColor: 'bg-emerald-950/30'
-    },
-    {
-      name: 'Spam',
-      pct: spamPct,
-      color: 'bg-amber-500',
-      textColor: 'text-amber-400',
-      bgColor: 'bg-amber-950/30'
-    },
-    {
-      name: 'Phishing',
-      pct: phishPct,
-      color: 'bg-red-500',
-      textColor: 'text-red-400',
-      bgColor: 'bg-red-950/30'
-    }
+    { name: 'Legitimate', pct: legitPct, barColor: 'bg-[#4ADE80]' },
+    { name: 'Spam', pct: spamPct, barColor: 'bg-[#FBBF24]' },
+    { name: 'Phishing', pct: phishPct, barColor: 'bg-[#F87171]' },
   ];
 
   return (
     <div className="space-y-3">
       {classes.map((item) => (
         <div key={item.name} className="space-y-1">
-          <div className="flex justify-between items-center text-xs">
-            <span className="font-medium text-slate-300">{item.name}</span>
-            <span className={`font-mono font-bold ${item.textColor}`}>{item.pct}%</span>
+          <div className="flex justify-between items-center text-xs font-mono">
+            <span className="font-semibold text-[#111111]">{item.name}</span>
+            <span className="font-bold text-[#111111] tabular-nums">{item.pct}%</span>
           </div>
-          <div className="w-full bg-slate-800/80 rounded-full h-2 overflow-hidden border border-slate-700/60">
+          <div
+            className="w-full bg-[#FAF8F3] h-3.5 overflow-hidden border-2 border-[#111111]"
+            role="progressbar"
+            aria-label={`${item.name} probability`}
+            aria-valuenow={item.pct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
             <div
-              className={`h-full rounded-full transition-all duration-500 ${item.color}`}
+              className={`h-full transition-all duration-300 ${item.barColor} ${item.pct > 0 && item.pct < 100 ? 'border-r-2 border-[#111111]' : ''}`}
               style={{ width: `${item.pct}%` }}
             />
           </div>
@@ -48,4 +37,3 @@ export default function ProbabilityBar({ probabilities = {} }) {
     </div>
   );
 }
-
