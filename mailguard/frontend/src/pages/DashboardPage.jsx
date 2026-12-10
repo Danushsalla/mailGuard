@@ -1,296 +1,328 @@
 import React from 'react';
-import { 
-  ShieldCheck, AlertTriangle, AlertOctagon, Mail, Zap, 
-  ArrowUpRight, RefreshCw, BarChart3, PieChart as PieChartIcon, 
-  Clock, ExternalLink, ShieldAlert
+import {
+  ShieldCheck, AlertTriangle, AlertOctagon, Mail, Zap,
+  ArrowUpRight, RefreshCw, BarChart3, PieChart as PieChartIcon,
+  Clock
 } from 'lucide-react';
-import { 
-  ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend, 
-  BarChart, Bar, XAxis, YAxis, CartesianGrid 
+import {
+  ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid
 } from 'recharts';
 import StatCard from '../components/StatCard';
 import { CategoryBadge, RiskLevelBadge } from '../components/RiskBadge';
 
-export default function DashboardPage({ stats, history, onAnalyzeClick, onViewDetail, onRefresh, loading }) {
-  const distributionData = stats?.distribution || [
-    { name: 'Legitimate', value: stats?.legitimate_count || 0, color: '#10b981' },
-    { name: 'Spam', value: stats?.spam_count || 0, color: '#f59e0b' },
-    { name: 'Phishing', value: stats?.phishing_count || 0, color: '#ef4444' }
+export default function DashboardPage({
+  stats,
+  history,
+  onAnalyzeClick,
+  onHistoryClick,
+  onViewDetail,
+  onRefresh,
+  loading
+}) {
+  const rawDistribution = [
+    { name: 'Legitimate', value: stats?.legitimate_count || 0, color: '#4ADE80' },
+    { name: 'Spam', value: stats?.spam_count || 0, color: '#FBBF24' },
+    { name: 'Phishing', value: stats?.phishing_count || 0, color: '#F87171' }
   ];
+  const distributionData = rawDistribution.filter((item) => item.value > 0);
 
-  const dailyData = (stats?.daily_stats || []).map(item => ({
+  const dailyData = (stats?.daily_stats || []).map((item) => ({
     ...item,
     formattedDate: item.date ? item.date.slice(5) : ''
   }));
 
   const recentItems = (history?.items || []).slice(0, 5);
+  const totalCount = stats?.total_analyzed || 0;
 
   return (
-    <div className="space-y-8 animate-fadeIn">
-      {/* Top Welcome / Headline banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 glass-panel rounded-2xl border border-cyan-500/20 relative overflow-hidden">
-        <div className="absolute -right-16 -top-16 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div className="space-y-6">
+      {/* Compact Workspace Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
-              CYBER DEFENSE INTELLIGENCE
-            </span>
-            <span className="text-slate-500 text-xs font-mono">• Multi-Class NLP Classifier</span>
-          </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
-            MailGuard Threat Telemetry
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#111111] tracking-tight">
+            Threat Telemetry
           </h1>
-          <p className="text-sm text-slate-400 mt-1 max-w-2xl">
-            Real-time classification pipeline analyzing incoming email streams for legitimate correspondence, promotional bulk spam, and credential harvesting phishing attacks.
+          <p className="text-sm text-[#111111]/75 mt-0.5">
+            Live overview of scanned emails, threat distribution, and classifier confidence.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
+            type="button"
             onClick={onRefresh}
             disabled={loading}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-mono border border-slate-700 transition-all disabled:opacity-50"
-            title="Refresh Metrics"
+            className="nb-btn nb-focus flex items-center gap-2 px-3.5 py-2 bg-white text-[#111111] text-xs font-bold font-mono uppercase"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-cyan-400' : ''}`} />
-            <span>SYNC</span>
+            <RefreshCw className={`w-3.5 h-3.5 stroke-[2.25] ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <span>Sync</span>
           </button>
 
           <button
+            type="button"
             onClick={onAnalyzeClick}
-            className="flex items-center gap-2 px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black text-xs font-bold font-mono shadow-glow-cyan transition-all"
+            className="nb-btn nb-focus flex items-center gap-2 px-4 py-2 bg-[#FFDE00] text-[#111111] text-xs font-bold font-mono uppercase"
           >
-            <Zap className="w-4 h-4 fill-black" />
-            <span>NEW SCAN</span>
+            <Zap className="w-3.5 h-3.5 fill-[#111111]" aria-hidden="true" />
+            <span>New Scan</span>
           </button>
         </div>
       </div>
 
       {/* 5 Core Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <section aria-label="Key Telemetry Metrics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <StatCard
           title="Total Scanned"
-          value={stats?.total_analyzed || 0}
-          subtitle="Processed email records"
+          value={totalCount}
+          subtitle="All inspected emails"
           icon={Mail}
           color="cyan"
-          change="All Time"
         />
         <StatCard
           title="Legitimate"
           value={stats?.legitimate_count || 0}
-          subtitle={`${Math.round(((stats?.legitimate_count || 0) / (stats?.total_analyzed || 1)) * 100)}% of total`}
+          subtitle={`${totalCount ? Math.round(((stats?.legitimate_count || 0) / totalCount) * 100) : 0}% • Click to filter`}
           icon={ShieldCheck}
           color="emerald"
+          onClick={() => onHistoryClick('Legitimate')}
         />
         <StatCard
-          title="Spam Detected"
+          title="Spam"
           value={stats?.spam_count || 0}
-          subtitle={`${Math.round(((stats?.spam_count || 0) / (stats?.total_analyzed || 1)) * 100)}% of total`}
+          subtitle={`${totalCount ? Math.round(((stats?.spam_count || 0) / totalCount) * 100) : 0}% • Click to filter`}
           icon={AlertTriangle}
           color="amber"
+          onClick={() => onHistoryClick('Spam')}
         />
         <StatCard
-          title="Phishing Threats"
+          title="Phishing"
           value={stats?.phishing_count || 0}
-          subtitle={`${Math.round(((stats?.phishing_count || 0) / (stats?.total_analyzed || 1)) * 100)}% of total`}
+          subtitle={`${totalCount ? Math.round(((stats?.phishing_count || 0) / totalCount) * 100) : 0}% • Click to filter`}
           icon={AlertOctagon}
           color="red"
+          onClick={() => onHistoryClick('Phishing')}
         />
         <StatCard
           title="ML Accuracy"
           value={`${stats?.model_accuracy || 100.0}%`}
-          subtitle="Trained model benchmark"
+          subtitle="Holdout test benchmark"
           icon={Zap}
           color="blue"
-          change="Evaluated"
+          change="Ready"
         />
-      </div>
+      </section>
 
-      {/* Charts Section: Pie Distribution + Daily Bar Chart */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      {/* Charts Section */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Classification Distribution Pie Chart */}
-        <div className="lg:col-span-5 glass-panel p-6 rounded-2xl border border-slate-800 flex flex-col">
-          <div className="flex items-center justify-between mb-4">
+        <div className="lg:col-span-5 nb-card p-5 flex flex-col bg-white">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b-2 border-[#111111]/15">
             <div className="flex items-center gap-2">
-              <PieChartIcon className="w-4 h-4 text-cyan-400" />
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
-                Threat Classification Ratio
-              </h3>
+              <PieChartIcon className="w-4 h-4 text-[#111111] stroke-[2.25]" aria-hidden="true" />
+              <h2 className="text-sm font-bold text-[#111111]">
+                Classification Ratio
+              </h2>
             </div>
-            <span className="text-xs text-slate-500 font-mono">3 Classes</span>
+            <span className="text-xs text-[#111111]/65 font-mono">3 Classes</span>
           </div>
 
-          <div className="flex-1 min-h-[260px] flex items-center justify-center">
-            {stats?.total_analyzed === 0 ? (
-              <p className="text-sm text-slate-500 font-mono">No analyses recorded yet</p>
+          <div className="flex-1 min-h-[240px] flex items-center justify-center">
+            {distributionData.length === 0 ? (
+              <div className="text-center space-y-3 py-6">
+                <p className="text-sm text-[#111111]/75 font-medium">
+                  No email scans recorded yet.
+                </p>
+                <button
+                  type="button"
+                  onClick={onAnalyzeClick}
+                  className="nb-btn nb-focus px-4 py-2 bg-[#FFDE00] text-[#111111] text-xs font-bold font-mono uppercase"
+                >
+                  Scan First Email
+                </button>
+              </div>
             ) : (
-              <ResponsiveContainer width="100%" height={260}>
+              <ResponsiveContainer width="100%" height={240}>
                 <PieChart>
                   <Pie
                     data={distributionData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={65}
-                    outerRadius={95}
-                    paddingAngle={5}
+                    innerRadius={56}
+                    outerRadius={88}
+                    paddingAngle={3}
                     dataKey="value"
                   >
                     {distributionData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} stroke="#0f172a" strokeWidth={2} />
+                      <Cell key={`cell-${index}`} fill={entry.color} stroke="#111111" strokeWidth={2} />
                     ))}
                   </Pie>
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0f172a',
-                      borderColor: '#334155',
-                      borderRadius: '8px',
-                      color: '#f8fafc',
+                      backgroundColor: '#FFFFFF',
+                      border: '2px solid #111111',
+                      boxShadow: '3px 3px 0px #111111',
+                      borderRadius: '0px',
+                      color: '#111111',
                       fontSize: '12px',
-                      fontFamily: 'monospace'
+                      fontWeight: 600,
+                      fontFamily: 'JetBrains Mono, monospace'
                     }}
                   />
                   <Legend
-                    formatter={(val) => <span className="text-xs text-slate-300 font-mono mr-2">{val}</span>}
+                    formatter={(val) => <span className="text-xs text-[#111111] font-semibold font-mono mr-2">{val}</span>}
                   />
                 </PieChart>
               </ResponsiveContainer>
             )}
           </div>
 
-          {/* Quick summary footer */}
-          <div className="grid grid-cols-3 gap-2 pt-4 border-t border-slate-800/80 text-center">
-            <div>
-              <span className="text-[11px] text-emerald-400 font-mono block">Legit</span>
-              <span className="text-base font-bold text-white font-mono">{stats?.legitimate_count || 0}</span>
+          <div className="grid grid-cols-3 gap-2 pt-3 border-t-2 border-[#111111]/15 text-center">
+            <div className="p-2 bg-[#DCFCE7] border border-[#111111]">
+              <span className="text-[11px] text-[#111111]/75 font-semibold font-mono block">Legit</span>
+              <span className="text-base font-bold text-[#111111] font-mono tabular-nums">{stats?.legitimate_count || 0}</span>
             </div>
-            <div>
-              <span className="text-[11px] text-amber-400 font-mono block">Spam</span>
-              <span className="text-base font-bold text-white font-mono">{stats?.spam_count || 0}</span>
+            <div className="p-2 bg-[#FEF3C7] border border-[#111111]">
+              <span className="text-[11px] text-[#111111]/75 font-semibold font-mono block">Spam</span>
+              <span className="text-base font-bold text-[#111111] font-mono tabular-nums">{stats?.spam_count || 0}</span>
             </div>
-            <div>
-              <span className="text-[11px] text-red-400 font-mono block">Phishing</span>
-              <span className="text-base font-bold text-white font-mono">{stats?.phishing_count || 0}</span>
+            <div className="p-2 bg-[#FEE2E2] border border-[#111111]">
+              <span className="text-[11px] text-[#111111]/75 font-semibold font-mono block">Phishing</span>
+              <span className="text-base font-bold text-[#111111] font-mono tabular-nums">{stats?.phishing_count || 0}</span>
             </div>
           </div>
         </div>
 
         {/* Daily Email Analysis Statistics Bar Chart */}
-        <div className="lg:col-span-7 glass-panel p-6 rounded-2xl border border-slate-800 flex flex-col">
-          <div className="flex items-center justify-between mb-4">
+        <div className="lg:col-span-7 nb-card p-5 flex flex-col bg-white">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b-2 border-[#111111]/15">
             <div className="flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-cyan-400" />
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
-                Analysis Velocity & Activity Timeline
-              </h3>
+              <BarChart3 className="w-4 h-4 text-[#111111] stroke-[2.25]" aria-hidden="true" />
+              <h2 className="text-sm font-bold text-[#111111]">
+                Daily Scan Activity
+              </h2>
             </div>
-            <span className="text-xs text-slate-500 font-mono">Daily Breakdown</span>
+            <span className="text-xs text-[#111111]/65 font-mono">Timeline</span>
           </div>
 
-          <div className="flex-1 min-h-[260px] flex items-center justify-center">
+          <div className="flex-1 min-h-[240px] flex items-center justify-center">
             {dailyData.length === 0 ? (
-              <p className="text-sm text-slate-500 font-mono">Awaiting daily activity logs</p>
+              <p className="text-sm text-[#111111]/70 font-medium">
+                Daily breakdown will appear after your first scan.
+              </p>
             ) : (
-              <ResponsiveContainer width="100%" height={260}>
-                <BarChart data={dailyData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                  <XAxis dataKey="formattedDate" stroke="#64748b" fontSize={11} fontFamily="monospace" />
-                  <YAxis stroke="#64748b" fontSize={11} fontFamily="monospace" allowDecimals={false} />
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={dailyData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#111111" strokeOpacity={0.15} />
+                  <XAxis dataKey="formattedDate" stroke="#111111" tick={{ fill: '#111111', fontSize: 11, fontFamily: 'JetBrains Mono' }} />
+                  <YAxis stroke="#111111" tick={{ fill: '#111111', fontSize: 11, fontFamily: 'JetBrains Mono' }} allowDecimals={false} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0f172a',
-                      borderColor: '#334155',
-                      borderRadius: '8px',
-                      color: '#f8fafc',
+                      backgroundColor: '#FFFFFF',
+                      border: '2px solid #111111',
+                      boxShadow: '3px 3px 0px #111111',
+                      borderRadius: '0px',
+                      color: '#111111',
                       fontSize: '12px',
-                      fontFamily: 'monospace'
+                      fontWeight: 600,
+                      fontFamily: 'JetBrains Mono, monospace'
                     }}
                   />
                   <Legend
-                    formatter={(val) => <span className="text-xs text-slate-300 font-mono capitalize">{val}</span>}
+                    formatter={(val) => <span className="text-xs text-[#111111] font-semibold font-mono capitalize">{val}</span>}
                   />
-                  <Bar dataKey="legitimate" name="Legitimate" fill="#10b981" radius={[4, 4, 0, 0]} stackId="a" />
-                  <Bar dataKey="spam" name="Spam" fill="#f59e0b" radius={[4, 4, 0, 0]} stackId="a" />
-                  <Bar dataKey="phishing" name="Phishing" fill="#ef4444" radius={[4, 4, 0, 0]} stackId="a" />
+                  <Bar dataKey="legitimate" name="Legitimate" fill="#4ADE80" stroke="#111111" strokeWidth={1.5} stackId="a" />
+                  <Bar dataKey="spam" name="Spam" fill="#FBBF24" stroke="#111111" strokeWidth={1.5} stackId="a" />
+                  <Bar dataKey="phishing" name="Phishing" fill="#F87171" stroke="#111111" strokeWidth={1.5} stackId="a" />
                 </BarChart>
               </ResponsiveContainer>
             )}
           </div>
 
-          {/* Average confidence bar */}
-          <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
-            <span>Average Model Decision Confidence:</span>
-            <span className="text-cyan-400 font-bold">{stats?.average_confidence || 98.2}%</span>
+          <div className="mt-3 pt-3 border-t-2 border-[#111111]/15 flex items-center justify-between text-xs font-mono">
+            <span className="text-[#111111]/75">Average Decision Confidence</span>
+            <span className="px-2 py-0.5 bg-[#FFDE00] border border-[#111111] font-bold text-[#111111] tabular-nums">
+              {stats?.average_confidence || 98.2}%
+            </span>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Recent Email Analysis History Table */}
-      <div className="glass-panel rounded-2xl border border-slate-800 overflow-hidden">
-        <div className="flex items-center justify-between p-6 border-b border-slate-800">
+      <section className="nb-card bg-white overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 border-b-2 border-[#111111] bg-[#FAF8F3]">
           <div>
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
-              <Clock className="w-4 h-4 text-cyan-400" />
-              Recent Analysis Feed
-            </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Latest emails inspected by the hybrid NLP & Rule engine
+            <h2 className="text-sm font-bold text-[#111111] flex items-center gap-2">
+              <Clock className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
+              Recent Analyses
+            </h2>
+            <p className="text-xs text-[#111111]/70 mt-0.5">
+              Click any row to inspect ML probabilities and heuristic indicators.
             </p>
           </div>
           <button
-            onClick={() => onAnalyzeClick('history')}
-            className="flex items-center gap-1 text-xs text-cyan-400 hover:text-cyan-300 font-mono group"
+            type="button"
+            onClick={() => onHistoryClick('all')}
+            className="nb-btn nb-focus self-start sm:self-auto flex items-center gap-1 px-3 py-1.5 bg-white text-[#111111] text-xs font-bold font-mono uppercase"
           >
-            <span>VIEW ALL</span>
-            <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            <span>View All</span>
+            <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.25]" aria-hidden="true" />
           </button>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-800/80 bg-slate-950/40 text-[11px] font-mono uppercase text-slate-400">
-                <th className="py-3 px-6">Timestamp</th>
-                <th className="py-3 px-6">Subject</th>
-                <th className="py-3 px-6">Sender</th>
-                <th className="py-3 px-6">Classification</th>
-                <th className="py-3 px-6">Confidence</th>
-                <th className="py-3 px-6">Risk Level</th>
-                <th className="py-3 px-6 text-right">Actions</th>
+              <tr className="border-b-2 border-[#111111] bg-white text-[11px] font-mono font-bold uppercase text-[#111111]/70">
+                <th className="py-3 px-5">Time</th>
+                <th className="py-3 px-5">Subject</th>
+                <th className="py-3 px-5">Sender</th>
+                <th className="py-3 px-5">Classification</th>
+                <th className="py-3 px-5">Confidence</th>
+                <th className="py-3 px-5">Risk</th>
+                <th className="py-3 px-5 text-right">Inspect</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 text-xs">
+            <tbody className="divide-y divide-[#111111]/15 text-xs">
               {recentItems.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-8 text-slate-500 font-mono">
-                    No recent analyses found. Click "NEW SCAN" to test an email.
+                  <td colSpan={7} className="text-center py-8 text-[#111111]/70 font-medium">
+                    No recent analyses found. Click &quot;New Scan&quot; to test an email.
                   </td>
                 </tr>
               ) : (
                 recentItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-800/40 transition-colors">
-                    <td className="py-3.5 px-6 font-mono text-slate-400 whitespace-nowrap">
+                  <tr
+                    key={item.id}
+                    onClick={(e) => onViewDetail(item, e.currentTarget)}
+                    className="hover:bg-[#FAF8F3] transition-colors cursor-pointer"
+                  >
+                    <td className="py-3 px-5 font-mono text-[#111111]/75 whitespace-nowrap tabular-nums">
                       {item.created_at ? new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'N/A'}
                     </td>
-                    <td className="py-3.5 px-6 font-medium text-slate-200 max-w-xs truncate" title={item.subject}>
+                    <td className="py-3 px-5 font-semibold text-[#111111] max-w-xs truncate" title={item.subject}>
                       {item.subject || '(No Subject)'}
                     </td>
-                    <td className="py-3.5 px-6 font-mono text-slate-400 max-w-xs truncate" title={item.sender}>
+                    <td className="py-3 px-5 font-mono text-[#111111]/75 max-w-xs truncate" title={item.sender}>
                       {item.sender || '(Unknown)'}
                     </td>
-                    <td className="py-3.5 px-6 whitespace-nowrap">
+                    <td className="py-3 px-5 whitespace-nowrap">
                       <CategoryBadge category={item.predicted_class} size="sm" />
                     </td>
-                    <td className="py-3.5 px-6 font-mono font-bold text-white whitespace-nowrap">
+                    <td className="py-3 px-5 font-mono font-bold text-[#111111] whitespace-nowrap tabular-nums">
                       {Math.round((item.confidence || 0) * 100)}%
                     </td>
-                    <td className="py-3.5 px-6 whitespace-nowrap">
+                    <td className="py-3 px-5 whitespace-nowrap">
                       <RiskLevelBadge level={item.risk_level} />
                     </td>
-                    <td className="py-3.5 px-6 text-right whitespace-nowrap">
+                    <td className="py-3 px-5 text-right whitespace-nowrap">
                       <button
-                        onClick={() => onViewDetail(item)}
-                        className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-400 hover:text-cyan-300 font-mono text-[11px] transition-colors"
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onViewDetail(item, e.currentTarget);
+                        }}
+                        className="nb-btn-flat nb-focus px-2.5 py-1 bg-[#FAF8F3] hover:bg-[#FFDE00] text-[#111111] font-mono font-bold text-[11px] uppercase"
                       >
                         Details
                       </button>
@@ -301,8 +333,7 @@ export default function DashboardPage({ stats, history, onAnalyzeClick, onViewDe
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
-

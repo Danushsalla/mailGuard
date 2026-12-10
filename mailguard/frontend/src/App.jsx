@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Navbar from './components/Navbar';
 import DashboardPage from './pages/DashboardPage';
 import AnalyzePage from './pages/AnalyzePage';
@@ -6,7 +6,7 @@ import HistoryPage from './pages/HistoryPage';
 import ModelPerformancePage from './pages/ModelPerformancePage';
 import HistoryDetailModal from './components/HistoryDetailModal';
 import { api } from './services/api';
-import { Shield, Terminal, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Shield } from 'lucide-react';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -17,20 +17,18 @@ export default function App() {
   const [isOnline, setIsOnline] = useState(true);
   const [loading, setLoading] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState(null);
+  const lastTriggerRef = useRef(null);
 
   // History filters
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
 
-  // Load initial datasets
   const fetchAllData = useCallback(async () => {
     setLoading(true);
     try {
-      // Check health
       await api.getHealth();
       setIsOnline(true);
 
-      // Load stats, metrics, samples
       const [statsData, metricsData, samplesData] = await Promise.all([
         api.getStats().catch(() => null),
         api.getModelMetrics().catch(() => null),
@@ -48,7 +46,6 @@ export default function App() {
     }
   }, []);
 
-  // Fetch paginated/filtered history
   const fetchHistory = useCallback(async () => {
     try {
       const data = await api.getHistory({
@@ -71,16 +68,13 @@ export default function App() {
     fetchHistory();
   }, [fetchHistory]);
 
-  // Handle new email analysis
   const handleAnalyzeEmail = async (emailData) => {
     const result = await api.analyzeEmail(emailData);
-    // Refresh stats and history in background
     api.getStats().then(setStats).catch(() => {});
     fetchHistory();
     return result;
   };
 
-  // Delete single history record
   const handleDeleteRecord = async (id) => {
     try {
       await api.deleteHistory(id);
@@ -91,7 +85,6 @@ export default function App() {
     }
   };
 
-  // Clear all history
   const handleClearAll = async () => {
     try {
       await api.clearAllHistory();
@@ -102,9 +95,32 @@ export default function App() {
     }
   };
 
+  const handleOpenDetail = (item, triggerEl) => {
+    lastTriggerRef.current = triggerEl || document.activeElement;
+    setSelectedRecord(item);
+  };
+
+  const handleCloseDetail = () => {
+    setSelectedRecord(null);
+    if (lastTriggerRef.current && typeof lastTriggerRef.current.focus === 'function') {
+      requestAnimationFrame(() => lastTriggerRef.current?.focus());
+    }
+  };
+
+  const handleJumpToHistory = (category = 'all') => {
+    setSelectedCategory(category);
+    setActiveTab('history');
+  };
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#080d1a] text-slate-100 selection:bg-cyan-500 selection:text-black">
-      {/* Top Navbar */}
+    <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#111111] selection:bg-[#FFDE00] selection:text-[#111111]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#FFDE00] focus:text-[#111111] focus:font-bold focus:border-2 focus:border-[#111111] focus:shadow-brutal"
+      >
+        Skip to main content
+      </a>
+
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -112,14 +128,14 @@ export default function App() {
         isOnline={isOnline}
       />
 
-      {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {activeTab === 'dashboard' && (
           <DashboardPage
             stats={stats}
             history={history}
             onAnalyzeClick={() => setActiveTab('analyze')}
-            onViewDetail={(item) => setSelectedRecord(item)}
+            onHistoryClick={handleJumpToHistory}
+            onViewDetail={handleOpenDetail}
             onRefresh={fetchAllData}
             loading={loading}
           />
@@ -139,7 +155,8 @@ export default function App() {
             onRefresh={fetchHistory}
             onDeleteRecord={handleDeleteRecord}
             onClearAll={handleClearAll}
-            onViewDetail={(item) => setSelectedRecord(item)}
+            onViewDetail={handleOpenDetail}
+            onAnalyzeClick={() => setActiveTab('analyze')}
             loading={loading}
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
@@ -157,32 +174,23 @@ export default function App() {
         )}
       </main>
 
-      {/* Detail Modal */}
       {selectedRecord && (
         <HistoryDetailModal
           analysis={selectedRecord}
-          onClose={() => setSelectedRecord(null)}
+          onClose={handleCloseDetail}
         />
       )}
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800/80 bg-slate-950/70 py-6 text-xs text-slate-500 font-mono">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <footer className="border-t-2 border-[#111111] bg-white py-4 text-xs text-[#111111]/80 font-mono">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-cyan-400" />
-            <span className="text-slate-300 font-bold">MailGuard Intelligence System</span>
-            <span>—</span>
-            <span>AI-Powered Spam & Phishing Defense</span>
+            <Shield className="w-4 h-4 text-[#111111]" aria-hidden="true" />
+            <span className="font-bold text-[#111111]">MailGuard</span>
+            <span>— AI-Powered Spam &amp; Phishing Defense</span>
           </div>
-
-          <div className="flex items-center gap-4 text-[11px]">
-            <span>Stack: React • Vite • Tailwind • Flask • Scikit-learn • SQLite</span>
-            <span>•</span>
-            <span className="text-cyan-400">Computer Science Engineering Capstone</span>
-          </div>
+          <span className="text-[11px]">React • Vite • Tailwind • Flask • Scikit-learn • SQLite</span>
         </div>
       </footer>
     </div>
   );
 }
-
